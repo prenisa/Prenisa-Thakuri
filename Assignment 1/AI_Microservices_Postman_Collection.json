@@ -1,0 +1,112 @@
+{
+    "info": {
+        "_postman_id": "8c7d-473f-91c2-c914-1e654a5d",
+        "name": "AI Microservices",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+        "description": "A collection for testing the AI Microservices endpoints."
+    },
+    "item": [
+        {
+            "name": "Summarize Text",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"text\": \"Artificial intelligence (AI) is a wide-ranging branch of computer science concerned with building smart machines capable of performing tasks that typically require human intelligence. AI is an interdisciplinary science with multiple approaches, but advancements in machine learning and deep learning are creating a paradigm shift in virtually every sector of the tech industry.\"\n}"
+                },
+                "url": {
+                    "raw": "http://127.0.0.1:5000/api/summarize",
+                    "protocol": "http",
+                    "host": [
+                        "127",
+                        "0",
+                        "0",
+                        "1"
+                    ],
+                    "port": "5000",
+                    "path": [
+                        "api",
+                        "summarize"
+                    ]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "Q&A with Document",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                    "mode": "formdata",
+                    "formdata": [
+                        {
+                            "key": "file",
+                            "type": "file",
+                            "src": "/path/to/your/document.txt"
+                        },
+                        {
+                            "key": "question",
+                            "value": "What is the main topic?",
+                            "type": "text"
+                        }
+                    ]
+                },
+                "url": {
+                    "raw": "http://127.0.0.1:5000/api/qa",
+                    "protocol": "http",
+                    "host": [
+                        "127",
+                        "0",
+                        "0",
+                        "1"
+                    ],
+                    "port": "5000",
+                    "path": [
+                        "api",
+                        "qa"
+                    ]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "Generate Learning Path",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"topic\": \"Machine Learning\",\n    \"skill_level\": \"intermediate\"\n}"
+                },
+                "url": {
+                    "raw": "http://127.0.0.1:5000/api/learning-path",
+                    "protocol": "http",
+                    "host": [
+                        "127",
+                        "0",
+                        "0",
+                        "1"
+                    ],
+                    "port": "5000",
+                    "path": [
+                        "api",
+                        "learning-path"
+                    ]
+                }
+            },
+            "response": []
+        }
+    ]
+}

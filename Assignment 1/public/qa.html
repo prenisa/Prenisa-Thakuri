@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document Q&A Assistant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .file-drop-zone {
+            transition: all 0.3s ease;
+        }
+        .file-drop-zone.drag-over {
+            background-color: #dbeafe;
+            border-color: #3b82f6;
+            transform: scale(1.02);
+        }
+        .animate-pulse-custom {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
+    <div class="container mx-auto px-4 py-8 max-w-4xl">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-gray-800 mb-2">📄 Document Q&A Assistant</h1>
+            <p class="text-gray-600">Upload your documents and get instant AI-powered answers</p>
+        </div>
+
+        <!-- Status Banner -->
+        <div id="status-banner" class="mb-6 p-4 rounded-lg border hidden">
+            <div class="flex items-center">
+                <div id="status-icon" class="mr-3"></div>
+                <div>
+                    <div id="status-title" class="font-medium"></div>
+                    <div id="status-message" class="text-sm"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Container -->
+        <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
+            <!-- File Upload Section -->
+            <div class="mb-8">
+                <h2 class="text-xl font-semibold text-gray-800 mb-4">📎 Upload Document</h2>
+                
+                <div id="file-drop-zone" 
+                     class="file-drop-zone border-2 border-dashed border-gray-300 rounded-lg p-8 text-center cursor-pointer hover:border-blue-400 hover:bg-blue-50">
+                    
+                    <input type="file" id="file-input" class="hidden" accept=".pdf,.txt">
+                    
+                    <div id="upload-area">
+                        <div class="text-6xl mb-4">📁</div>
+                        <p class="text-lg font-medium text-gray-700 mb-2">Drop your file here or click to browse</p>
+                        <p class="text-sm text-gray-500 mb-4">Supports: PDF, TXT files (max 10MB)</p>
+                        <button type="button" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                            Choose File
+                        </button>
+                    </div>
+
+                    <div id="file-info" class="hidden">
+                        <div class="flex items-center justify-center space-x-4">
+                            <div class="text-4xl">✅</div>
+                            <div class="text-left">
+                                <div id="file-name" class="font-medium text-gray-800"></div>
+                                <div id="file-size" class="text-sm text-gray-600"></div>
+                                <button id="remove-file" class="text-red-500 text-sm hover:text-red-700 mt-1">
+                                    Remove file
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question Section -->
+            <div class="mb-8">
+                <h2 class="text-xl font-semibold text-gray-800 mb-4">❓ Ask Your Question</h2>
+                
+                <div class="space-y-4">
+                    <textarea id="question-input" 
+                              placeholder="What would you like to know about this document?"
+                              class="w-full p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-none"
+                              rows="3"></textarea>
+                    
+                    <!-- Quick Questions -->
+                    <div>
+                        <p class="text-sm text-gray-600 mb-2">💡 Quick questions:</p>
+                        <div class="flex flex-wrap gap-2">
+                            <button class="quick-question bg-gray-100 hover:bg-blue-100 px-3 py-1 rounded-full text-sm transition-colors">
+                                What is this document about?
+                            </button>
+                            <button class="quick-question bg-gray-100 hover:bg-blue-100 px-3 py-1 rounded-full text-sm transition-colors">
+                                Summarize the key points
+                            </button>
+                            <button class="quick-question bg-gray-100 hover:bg-blue-100 px-3 py-1 rounded-full text-sm transition-colors">
+                                What are the main topics?
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <button id="ask-button" 
+                            disabled
+                            class="w-full bg-blue-600 text-white py-3 px-6 rounded-lg font-medium disabled:bg-gray-300 disabled:cursor-not-allowed hover:bg-blue-700 transition-colors">
+                        🚀 Get Answer
+                    </button>
+                </div>
+            </div>
+
+            <!-- Answer Section -->
+            <div id="answer-section" class="hidden">
+                <h2 class="text-xl font-semibold text-gray-800 mb-4">💬 AI Response</h2>
+                
+                <div id="loading-state" class="hidden text-center py-8">
+                    <div class="animate-pulse-custom text-4xl mb-4">🤖</div>
+                    <p class="text-gray-600">Analyzing document and generating answer...</p>
+                    <div class="mt-4">
+                        <div class="bg-gray-200 rounded-full h-2 max-w-xs mx-auto">
+                            <div class="bg-blue-600 h-2 rounded-full animate-pulse" style="width: 70%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="answer-content" class="hidden">
+                    <div class="bg-blue-50 border-l-4 border-blue-400 p-6 rounded-lg">
+                        <div class="flex items-start space-x-3">
+                            <div class="text-2xl">🤖</div>
+                            <div class="flex-1">
+                                <div id="answer-text" class="text-gray-800 leading-relaxed whitespace-pre-wrap"></div>
+                                <div class="mt-4 pt-4 border-t border-blue-200 flex items-center justify-between text-sm text-gray-600">
+                                    <span id="answer-timestamp"></span>
+                                    <button id="copy-answer" class="bg-blue-100 hover:bg-blue-200 px-3 py-1 rounded transition-colors">
+                                        📋 Copy Answer
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="error-content" class="hidden">
+                    <div class="bg-red-50 border-l-4 border-red-400 p-6 rounded-lg">
+                        <div class="flex items-start space-x-3">
+                            <div class="text-2xl">❌</div>
+                            <div>
+                                <h3 class="font-medium text-red-800">Error</h3>
+                                <p id="error-message" class="text-red-700 mt-1"></p>
+                                <button id="retry-button" class="mt-3 bg-red-100 hover:bg-red-200 text-red-800 px-4 py-2 rounded transition-colors">
+                                    🔄 Try Again
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const fileDropZone = document.getElementById('file-drop-zone');
+        const fileInput = document.getElementById('file-input');
+        const uploadArea = document.getElementById('upload-area');
+        const fileInfo = document.getElementById('file-info');
+        const fileName = document.getElementById('file-name');
+        const fileSize = document.getElementById('file-size');
+        const removeFileBtn = document.getElementById('remove-file');
+        
+        const questionInput = document.getElementById('question-input');
+        const askButton = document.getElementById('ask-button');
+        const quickQuestions = document.querySelectorAll('.quick-question');
+        
+        const answerSection = document.getElementById('answer-section');
+        const loadingState = document.getElementById('loading-state');
+        const answerContent = document.getElementById('answer-content');
+        const errorContent = document.getElementById('error-content');
+        const answerText = document.getElementById('answer-text');
+        const answerTimestamp = document.getElementById('answer-timestamp');
+        const errorMessage = document.getElementById('error-message');
+        const copyAnswerBtn = document.getElementById('copy-answer');
+        const retryButton = document.getElementById('retry-button');
+        
+        const statusBanner = document.getElementById('status-banner');
+        const statusIcon = document.getElementById('status-icon');
+        const statusTitle = document.getElementById('status-title');
+        const statusMessage = document.getElementById('status-message');
+        
+        // State
+        let currentFile = null;
+
+        // Utility Functions
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function showStatus(type, title, message) {
+            const colors = {
+                success: 'bg-green-50 border-green-200',
+                error: 'bg-red-50 border-red-200', 
+                warning: 'bg-yellow-50 border-yellow-200',
+                info: 'bg-blue-50 border-blue-200'
+            };
+            const icons = {
+                success: '✅',
+                error: '❌',
+                warning: '⚠️',
+                info: 'ℹ️'
+            };
+            
+            statusBanner.className = `mb-6 p-4 rounded-lg border ${colors[type]}`;
+            statusIcon.textContent = icons[type];
+            statusTitle.textContent = title;
+            statusMessage.textContent = message;
+            statusBanner.classList.remove('hidden');
+            
+            setTimeout(() => statusBanner.classList.add('hidden'), 5000);
+        }
+        
+        // File Upload Handlers
+        fileDropZone.addEventListener('click', () => fileInput.click());
+        
+        fileDropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            fileDropZone.classList.add('drag-over');
+        });
+        
+        fileDropZone.addEventListener('dragleave', () => {
+            fileDropZone.classList.remove('drag-over');
+        });
+        
+        fileDropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            fileDropZone.classList.remove('drag-over');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) handleFile(files[0]);
+        });
+        
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) handleFile(e.target.files[0]);
+        });
+
+        function handleFile(file) {
+            // Validate file type
+            const validTypes = ['.pdf', '.txt'];
+            const fileExt = '.' + file.name.split('.').pop().toLowerCase();
+            
+            if (!validTypes.includes(fileExt)) {
+                showStatus('error', 'Invalid File Type', 'Please upload a PDF or TXT file only');
+                return;
+            }
+            
+            // Validate file size (10MB)
+            if (file.size > 10 * 1024 * 1024) {
+                showStatus('error', 'File Too Large', 'File size must be less than 10MB');
+                return;
+            }
+            
+            currentFile = file;
+            fileName.textContent = file.name;
+            fileSize.textContent = formatFileSize(file.size);
+            
+            uploadArea.classList.add('hidden');
+            fileInfo.classList.remove('hidden');
+            askButton.disabled = false;
+            
+            showStatus('success', 'File Uploaded', `${file.name} is ready for questions`);
+        }
+
+        removeFileBtn.addEventListener('click', () => {
+            currentFile = null;
+            uploadArea.classList.remove('hidden');
+            fileInfo.classList.add('hidden');
+            askButton.disabled = true;
+            answerSection.classList.add('hidden');
+            fileInput.value = '';
+        });
+
+        // Question Handlers
+        quickQuestions.forEach(btn => {
+            btn.addEventListener('click', () => {
+                questionInput.value = btn.textContent;
+                if (currentFile) askQuestion();
+            });
+        });
+
+        askButton.addEventListener('click', askQuestion);
+
+        questionInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey && currentFile && questionInput.value.trim()) {
+                e.preventDefault();
+                askQuestion();
+            }
+        });
+
+        retryButton.addEventListener('click', askQuestion);
+
+        // Main API Function
+        async function askQuestion() {
+            const question = questionInput.value.trim();
+            
+            if (!question) {
+                showStatus('warning', 'No Question', 'Please enter a question to ask');
+                return;
+            }
+            
+            if (!currentFile) {
+                showStatus('warning', 'No File', 'Please upload a document first');
+                return;
+            }
+            
+            // Show loading state
+            answerSection.classList.remove('hidden');
+            loadingState.classList.remove('hidden');
+            answerContent.classList.add('hidden');
+            errorContent.classList.add('hidden');
+            
+            askButton.disabled = true;
+            
+            // Prepare form data
+            const formData = new FormData();
+            formData.append('file', currentFile);
+            formData.append('question', question);
+
+            try {
+                const response = await fetch('/api/qa', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    let errorText = `HTTP ${response.status}: ${response.statusText}`;
+                    
+                    try {
+                        const errorData = await response.json();
+                        errorText = errorData.error || errorText;
+                    } catch (e) {
+                        const textError = await response.text();
+                        if (textError) errorText = textError;
+                    }
+                    
+                    throw new Error(errorText);
+                }
+
+                const data = await response.json();
+
+                if (!data.answer) {
+                    throw new Error('No answer received from server');
+                }
+
+                // Display success
+                loadingState.classList.add('hidden');
+                answerContent.classList.remove('hidden');
+                answerText.textContent = data.answer;
+                answerTimestamp.textContent = `Answered at ${new Date().toLocaleTimeString()}`;
+                
+                showStatus('success', 'Answer Generated', 'AI has analyzed your document and provided an answer');
+            } catch (error) {
+                loadingState.classList.add('hidden');
+                errorContent.classList.remove('hidden');
+                errorMessage.textContent = error.message;
+                
+                showStatus('error', 'Request Failed', error.message);
+            } finally {
+                askButton.disabled = false;
+            }
+        }
+
+        // Copy Answer
+        copyAnswerBtn.addEventListener('click', async () => {
+            try {
+                await navigator.clipboard.writeText(answerText.textContent);
+                copyAnswerBtn.textContent = '✅ Copied!';
+                setTimeout(() => copyAnswerBtn.textContent = '📋 Copy Answer', 2000);
+            } catch (err) {
+            }
+        });
+    </script>
+</body>
+</html>

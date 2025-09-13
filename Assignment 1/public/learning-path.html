@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learning Path Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .step-card {
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+            word-wrap: break-word;
+            word-break: break-all;
+        }
+        
+        .step-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        
+        .beginner-color { border-left-color: #10b981; }
+        .intermediate-color { border-left-color: #f59e0b; }
+        .advanced-color { border-left-color: #ef4444; }
+        
+        .progress-line {
+            position: absolute;
+            left: 24px;
+            top: 60px;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(to bottom, #e5e7eb, #f3f4f6);
+        }
+        
+        .step-number {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .glassmorphism {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .input-glow:focus {
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .markdown-container h1, .markdown-container h2, .markdown-container h3, .markdown-container p, .markdown-container li {
+            margin-bottom: 0.5rem;
+        }
+
+        .markdown-container h1 { font-size: 1.5rem; font-weight: 700; }
+        .markdown-container h2 { font-size: 1.25rem; font-weight: 600; }
+        .markdown-container h3 { font-size: 1rem; font-weight: 600; }
+        .markdown-container p, .markdown-container li { font-size: 1rem; line-height: 1.6; }
+        .markdown-container ul, .markdown-container ol {
+            list-style-position: inside;
+            margin-left: 1rem;
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4">
+    <div class="max-w-6xl mx-auto">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-5xl font-bold text-white mb-4">
+                <i class="fas fa-route mr-3"></i>Learning Path Generator
+            </h1>
+            <p class="text-white/80 text-lg">Create personalized learning journeys tailored to your skill level</p>
+        </div>
+
+        <!-- Input Form -->
+        <div class="glassmorphism p-8 rounded-2xl shadow-2xl mb-8">
+            <div class="grid md:grid-cols-3 gap-6 items-end">
+                <div>
+                    <label for="topic" class="block text-sm font-semibold text-gray-700 mb-2">
+                        <i class="fas fa-lightbulb mr-2"></i>Topic
+                    </label>
+                    <input type="text" id="topic" 
+                           placeholder="e.g., Machine Learning, Guitar, Photography"
+                           class="w-full rounded-xl border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500 input-glow transition-all duration-200 p-3 border">
+                </div>
+                
+                <div>
+                    <label for="skill-level" class="block text-sm font-semibold text-gray-700 mb-2">
+                        <i class="fas fa-chart-line mr-2"></i>Skill Level
+                    </label>
+                    <select id="skill-level" class="w-full rounded-xl border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500 input-glow transition-all duration-200 p-3 border">
+                        <option value="beginner">🌱 Beginner</option>
+                        <option value="intermediate">🚀 Intermediate</option>
+                        <option value="advanced">⚡ Advanced</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <button id="generate-btn" class="w-full bg-gradient-to-r from-purple-600 to-blue-600 text-white py-3 px-6 rounded-xl font-semibold shadow-lg hover:from-purple-700 hover:to-blue-700 transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-purple-300 transform hover:scale-105">
+                        <i class="fas fa-magic mr-2"></i>Generate Path
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Container -->
+        <div id="results-section" class="hidden glassmorphism rounded-2xl shadow-2xl p-8">
+            <div class="flex items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">
+                    <i class="fas fa-map mr-3"></i>Your Learning Journey
+                </h2>
+                <div id="difficulty-badge" class="ml-auto px-4 py-2 rounded-full text-sm font-semibold"></div>
+            </div>
+            
+            <!-- Loading State -->
+            <div id="loading" class="hidden text-center py-12">
+                <div class="inline-block animate-spin rounded-full h-12 w-12 border-4 border-purple-500 border-t-transparent mb-4"></div>
+                <p class="text-gray-600 font-medium">Crafting your personalized learning path...</p>
+            </div>
+            
+            <!-- Learning Path Steps -->
+            <div id="learning-path" class="relative">
+                <!-- Steps will be dynamically inserted here -->
+            </div>
+        </div>
+
+        <!-- Error Message -->
+        <div id="error-container" class="hidden glassmorphism p-6 rounded-xl border-l-4 border-red-500">
+            <div class="flex">
+                <i class="fas fa-exclamation-triangle text-red-500 mr-3 mt-1"></i>
+                <div>
+                    <h3 class="text-red-800 font-semibold">Oops! Something went wrong</h3>
+                    <p id="error-message" class="text-red-600 mt-1"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const topicInput = document.getElementById('topic');
+            const skillLevelSelect = document.getElementById('skill-level');
+            const generateBtn = document.getElementById('generate-btn');
+            const loadingIndicator = document.getElementById('loading');
+            const resultsSection = document.getElementById('results-section');
+            const learningPath = document.getElementById('learning-path');
+            const errorContainer = document.getElementById('error-container');
+            const errorMessage = document.getElementById('error-message');
+            const difficultyBadge = document.getElementById('difficulty-badge');
+
+            function getSkillLevelColor(level) {
+                const colors = {
+                    beginner: 'bg-green-100 text-green-800',
+                    intermediate: 'bg-yellow-100 text-yellow-800',
+                    advanced: 'bg-red-100 text-red-800'
+                };
+                return colors[level] || 'bg-gray-100 text-gray-800';
+            }
+
+            function getSkillLevelBorder(level) {
+                const borders = {
+                    beginner: 'beginner-color',
+                    intermediate: 'intermediate-color',
+                    advanced: 'advanced-color'
+                };
+                return borders[level] || '';
+            }
+
+            function renderLearningPath(markdownText, skillLevel, topic) {
+                learningPath.innerHTML = '';
+                
+                const markdownContainer = document.createElement('div');
+                markdownContainer.className = `markdown-container prose max-w-none space-y-6 ${getSkillLevelBorder(skillLevel)}`;
+                markdownContainer.innerHTML = marked.parse(markdownText);
+                
+                learningPath.appendChild(markdownContainer);
+                
+                difficultyBadge.textContent = skillLevel.charAt(0).toUpperCase() + skillLevel.slice(1);
+                difficultyBadge.className = `ml-auto px-4 py-2 rounded-full text-sm font-semibold ${getSkillLevelColor(skillLevel)}`;
+            }
+
+            function showError(message) {
+                errorContainer.classList.remove('hidden');
+                errorMessage.textContent = message;
+                resultsSection.classList.add('hidden');
+            }
+
+            function hideError() {
+                errorContainer.classList.add('hidden');
+            }
+
+            generateBtn.addEventListener('click', async () => {
+                const topic = topicInput.value.trim();
+                const skillLevel = skillLevelSelect.value;
+                
+                if (!topic) {
+                    showError("Please enter a topic to generate a learning path.");
+                    return;
+                }
+                
+                hideError();
+                resultsSection.classList.remove('hidden');
+                loadingIndicator.classList.remove('hidden');
+                learningPath.innerHTML = '';
+
+                try {
+                    const response = await fetch('/api/learning-path', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ topic, skill_level: skillLevel })
+                    });
+
+                    if (!response.ok) {
+                        const errorData = await response.json();
+                        throw new Error(errorData.error || "An error occurred while generating the path.");
+                    }
+                    
+                    const data = await response.json();
+                    
+                    if (!data.path) {
+                        throw new Error('The API returned an empty or invalid learning path.');
+                    }
+                    
+                    renderLearningPath(data.path, skillLevel, topic);
+                } catch (error) {
+                    console.error('Error generating learning path:', error);
+                    showError(error.message);
+                    resultsSection.classList.add('hidden');
+                } finally {
+                    loadingIndicator.classList.add('hidden');
+                }
+            });
+
+            topicInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    generateBtn.click();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
